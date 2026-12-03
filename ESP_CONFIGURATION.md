@@ -4,6 +4,8 @@
 
 ## English
 
+Use the webhook settings from the deployment script. For public HTTPS, the firmware must verify the server certificate. For HTTP-only firmware, use a local gateway or VPN.
+
 ### Method 1: Via Web Interface
 
 1. **Connect to your GravityMon device**
@@ -18,7 +20,7 @@
 3. **Configure HTTP Post settings**
    | Setting | Value |
    |---------|-------|
-   | URL | `http://YOUR_SERVER_IP:8080/api/v1/webhook` |
+   | URL | `https://YOUR_DOMAIN/api/v1/webhook` |
    | Header 1 | `Content-Type: application/json` |
    | Header 2 | `Authorization: Bearer YOUR_API_TOKEN` |
    | Format | iSpindel |
@@ -37,7 +39,7 @@ If you have access to the device configuration file, update these fields:
 
 ```json
 {
-  "http_post_target": "http://YOUR_SERVER_IP:8080/api/v1/webhook",
+  "http_post_target": "https://YOUR_DOMAIN/api/v1/webhook",
   "http_post_header1": "Content-Type: application/json",
   "http_post_header2": "Authorization: Bearer YOUR_API_TOKEN"
 }
@@ -45,7 +47,7 @@ If you have access to the device configuration file, update these fields:
 
 ### Verification
 
-After configuration, the device will send data every **15 minutes** (based on `sleep_interval: 900`).
+After configuration, wait for the next transmission. The interval depends on the configured sleep time (900 seconds is 15 minutes).
 
 To verify data is being received:
 1. Open Telegram
@@ -60,12 +62,14 @@ To verify data is being received:
 | No data in bot | Check WiFi connection on ESP device |
 | Connection error | Verify URL is correct (no typos) |
 | 401 / Unauthorized | Header 2 missing or wrong token — set `Authorization: Bearer YOUR_API_TOKEN` exactly |
-| Device not found | Wait for next sleep cycle (up to 15 min) |
+| Device not found | Wait for the next transmission |
 | Wrong data format | Ensure Format is set to "iSpindel" |
 
 ---
 
 ## Русский
+
+Возьмите URL и заголовки из скрипта развёртывания. Для подключения по HTTPS прошивка должна проверять сертификат сервера. Для прошивки с поддержкой только HTTP используйте локальный шлюз или VPN.
 
 ### Способ 1: Через веб-интерфейс
 
@@ -81,7 +85,7 @@ To verify data is being received:
 3. **Настройте параметры HTTP Post**
    | Параметр | Значение |
    |----------|----------|
-   | URL | `http://YOUR_SERVER_IP:8080/api/v1/webhook` |
+   | URL | `https://YOUR_DOMAIN/api/v1/webhook` |
    | Header 1 | `Content-Type: application/json` |
    | Header 2 | `Authorization: Bearer YOUR_API_TOKEN` |
    | Format | iSpindel |
@@ -100,7 +104,7 @@ To verify data is being received:
 
 ```json
 {
-  "http_post_target": "http://YOUR_SERVER_IP:8080/api/v1/webhook",
+  "http_post_target": "https://YOUR_DOMAIN/api/v1/webhook",
   "http_post_header1": "Content-Type: application/json",
   "http_post_header2": "Authorization: Bearer YOUR_API_TOKEN"
 }
@@ -108,7 +112,7 @@ To verify data is being received:
 
 ### Проверка
 
-После настройки устройство будет отправлять данные каждые **15 минут** (согласно `sleep_interval: 900`).
+После настройки дождитесь следующей отправки. Интервал зависит от настроек датчика (900 секунд — 15 минут).
 
 Для проверки получения данных:
 1. Откройте Telegram
@@ -123,7 +127,7 @@ To verify data is being received:
 | Нет данных в боте | Проверьте WiFi подключение на ESP устройстве |
 | Ошибка соединения | Проверьте правильность URL (без опечаток) |
 | 401 / Unauthorized | Header 2 отсутствует или неверный токен — задайте `Authorization: Bearer YOUR_API_TOKEN` точно |
-| Устройство не найдено | Подождите следующий цикл сна (до 15 мин) |
+| Устройство не найдено | Дождитесь следующей отправки |
 | Неверный формат данных | Убедитесь, что Format установлен в "iSpindel" |
 
 ---
@@ -132,9 +136,9 @@ To verify data is being received:
 
 | | |
 |---|---|
-| **API Endpoint** | `http://YOUR_SERVER_IP:8080/api/v1/webhook` |
+| **API Endpoint** | `https://YOUR_DOMAIN/api/v1/webhook` |
 | **Telegram Bot** | `@YOUR_BOT_USERNAME` |
-| **Health Check** | `http://YOUR_SERVER_IP:8080/health` |
+| **Health Check** | `curl -fsS http://127.0.0.1:8080/api/v1/health` on the server (deployment bundle) |
 
 ---
 

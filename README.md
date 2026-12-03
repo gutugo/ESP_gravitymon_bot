@@ -37,7 +37,11 @@ ESP Device (HTTP POST) → Nginx → FastAPI → SQLite
 - Telegram Bot Token (from [@BotFather](https://t.me/BotFather))
 - ESP device with GravityMon or iSpindel firmware
 
-### Installation
+### Deployment bundle
+
+If you received the Linux x86-64 deployment archive, extract and read its `README.md` for the Ubuntu setup. The private archive includes the runtime configuration. Transfer it over SSH and keep its permissions restricted. SSH may prompt for the server user's password or the private key's passphrase, depending on the server and key configuration. `sudo` may prompt separately.
+
+### Installation from source
 
 1. Clone the repository:
 ```bash
@@ -50,12 +54,10 @@ cd ESP_gravitymon_bot
 cp .env.example .env
 ```
 
-3. Edit `.env` with your settings:
+3. Set restrictive permissions with `chmod 600 .env` and edit the settings:
 ```env
 TELEGRAM_BOT_TOKEN=your_bot_token_here
-DATABASE_URL=gravitymon.db
-# Optional but recommended — require a bearer token on the webhook:
-API_TOKEN=
+API_TOKEN=replace_with_output_of_openssl_rand_hex_32
 # Access control:
 MASTER_ADMIN=your_telegram_user_id
 ALLOWED_USERS=id1,id2
@@ -63,13 +65,11 @@ ALLOWED_USERS=id1,id2
 
 4. Start the services:
 ```bash
-docker-compose up -d
+docker compose up -d --build
 ```
 
-5. Configure your ESP device to send data to:
-```
-http://YOUR_SERVER_IP:8080/api/v1/webhook
-```
+5. The Compose file binds the API to `127.0.0.1:5000`. For a public deployment, configure a TLS reverse proxy to forward `/api/v1/webhook` to that address. Set the ESP URL to `https://YOUR_DOMAIN/api/v1/webhook`. If the firmware only supports HTTP, use a local gateway or a private VPN route.
+6. In Telegram, send the bot `/start` to open the dashboard and subscribe the chat. For another recipient, have the administrator run `/adduser ID`, then have the recipient send `/start`.
 
 ## Configuration
 
@@ -78,7 +78,7 @@ http://YOUR_SERVER_IP:8080/api/v1/webhook
 | Variable | Description | Default |
 |----------|-------------|---------|
 | `TELEGRAM_BOT_TOKEN` | Bot token from BotFather | Required |
-| `DATABASE_URL` | SQLite database path | `gravitymon.db` |
+| `DATABASE_URL` | SQLite database path inside the container | `/data/gravitymon.db` |
 | `API_TOKEN` | If set, the webhook requires `Authorization: Bearer <API_TOKEN>` (empty = no auth) | _(empty)_ |
 | `MASTER_ADMIN` | Telegram user ID that can manage the whitelist | _(none)_ |
 | `ALLOWED_USERS` | Comma-separated user IDs seeded into the whitelist on first run (empty = allow all) | _(empty)_ |
@@ -89,7 +89,7 @@ Configure your GravityMon/iSpindel device with:
 
 ```json
 {
-  "http_post_target": "http://YOUR_SERVER:8080/api/v1/webhook",
+  "http_post_target": "https://YOUR_DOMAIN/api/v1/webhook",
   "http_post_header1": "Content-Type: application/json",
   "http_post_header2": "Authorization: Bearer YOUR_API_TOKEN"
 }
@@ -149,7 +149,7 @@ Returns **401** if `API_TOKEN` is set and the header is missing or wrong.
 ### Health Check
 
 ```
-GET /health
+GET /api/v1/health
 ```
 
 ## Alert System

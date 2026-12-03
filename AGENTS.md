@@ -1,6 +1,14 @@
 # GravityMon Telegram Bot
 
-## Server — Brewery ONLY (since 2026-07-29)
+## Current deployment status (2026-12-03)
+
+- The VPS inventory records Brewery (Hostkey, Reykjavík) as retired since 2026-11-11. SSH on port 522 refused the latest connection. Latva was shut down on 2026-08-04, including its ESP forwarder.
+- No replacement deployment has been verified. The last documented full SQLite database held 17,631 readings on Brewery. Searches on mini01, Angelos2 and Tropy II found no copy in the directories checked.
+- The replacement bundle targets Ubuntu 22.04 or 26.04 LTS on amd64. Its private archive contains the image, Compose file, setup script, runtime configuration and operator instructions. The public webhook uses HTTPS through nginx. The API binds to loopback port 8080 with this bundle.
+- The existing Telegram token was verified with Telegram getMe. The new bot can start with an empty database. Depending on whether the old database is recovered, users may need to rejoin the allowlist and send /start to restore subscriptions.
+- The remaining sections describe the retired deployment. Treat their host addresses and commands as historical context.
+
+## Historical deployment on Brewery (from 2026-07-29)
 
 **The project runs exclusively on Brewery, `194.247.182.8`.** gravitymon on latva was **deprecated 2026-07-29** — containers stopped and set `restart=no`.
 
@@ -60,7 +68,7 @@ latva still has its containers (stopped) and `/opt/gravitymon/data/gravitymon.db
 - **Brewery:** not the user's box; no SSH key installed by design. `sshpass -e ssh -p 522 -o PreferredAuthentications=password -o PubkeyAuthentication=no root@194.247.182.8`. Credentials in the vps project's memory `reference_brewery_creds.md`. It also runs a Telegram MTProto proxy (`telemt`) on `:443` that **must be left alone**. No `sqlite3` binary — query via `docker exec gravitymon-api python -c "import sqlite3; ..."` against `/data/gravitymon.db`.
 
 ### Webhook auth (enabled 2026-06-24)
-`API_TOKEN` is set in both hosts' `.env` — **the same token**, so the ESP's header works against either. The webhook rejects POSTs without `Authorization: Bearer <API_TOKEN>` (401). Token value is at the bottom of this file. To disable, remove the `API_TOKEN=` line and **recreate** the api container (`docker restart` does not re-read `--env-file`; on Brewery use `docker compose up -d --force-recreate`).
+`API_TOKEN` is set in both hosts' `.env` — **the same token**, so the ESP's header works against either. The webhook rejects POSTs without `Authorization: Bearer <API_TOKEN>` (401). The token was stored in the server .env. To disable, remove the `API_TOKEN=` line and **recreate** the api container (`docker restart` does not re-read `--env-file`; on Brewery use `docker compose up -d --force-recreate`).
 
 ⚠️ **Auth is checked *inside* the handler, after body validation** — a malformed body returns **422 without the token being examined**, so junk JSON makes an authenticated endpoint look open. Always probe with a *valid* iSpindel payload.
 
@@ -250,7 +258,7 @@ asyncio.run(test())"
 - **Configuration** → **Push Targets** → **HTTP Post**
   - URL: `http://77.73.238.251:8080/api/v1/webhook`
   - Header 1: `Content-Type: application/json`
-  - Header 2: `Authorization: Bearer <API_TOKEN>` ← **required now** (token at bottom of this file)
+  - Header 2: `Authorization: Bearer <API_TOKEN>` ← **required now** (from the server .env)
   - Format: iSpindel
 - ✅ ~~**ACTION REQUIRED:** the ESP still has the dead `37.233.84.77` URL and has not reached latva since the S1 bridge died.~~ **Withdrawn 2026-07-29 — this was never true.** nginx logs on latva show the device POSTing successfully from `176.118.32.32` at ~14-min intervals with HTTP 200. It was repointed to latva at some point and 17,243 readings have arrived. The only reason to touch the device now is to move it to Brewery.
 - To point it at **Brewery** instead: same auth header, URL becomes `http://194.247.182.8:8080/api/v1/webhook`. Requires LAN access to the device.
@@ -259,7 +267,7 @@ asyncio.run(test())"
 ## Security
 - **Never** commit tokens, passwords, or secrets to git
 - `.env` and `CLAUDE.md` are in `.gitignore` — sensitive data stays local
-- **Webhook auth enabled 2026-06-24:** `API_TOKEN` set in **both** hosts' `.env` (same value); webhook returns 401 without `Authorization: Bearer <API_TOKEN>`. Token value at bottom of this file.
+- **Webhook auth enabled 2026-06-24:** `API_TOKEN` set in **both** hosts' `.env` (same value); webhook returns 401 without `Authorization: Bearer <API_TOKEN>`. The token was stored in the server .env.
 - Bot token was leaked in orphaned GitHub commit `fc13007` (initial commit of `install.sh`) — token revoked and rotated on 2026-02-16
 - Old server password was in `.claude/settings.local.json` — cleaned up
 - ⚠️ **Webhook is plain HTTP on both hosts**, so the ESP's Bearer token crosses the internet in cleartext on every POST. Treat it as interceptable.
@@ -397,7 +405,7 @@ asyncio.run(test())"
 **The same token is set on both hosts**, so the ESP's header works against latva or Brewery unchanged — only the URL differs.
 
 ```
-API_TOKEN=<API_TOKEN>
+API_TOKEN=<stored in server .env>
 ```
 ESP Header 2 value: `Authorization: Bearer <API_TOKEN>`
 
