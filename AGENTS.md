@@ -8,6 +8,12 @@
 - The existing Telegram token was verified with Telegram getMe. The new bot can start with an empty database. Depending on whether the old database is recovered, users may need to rejoin the allowlist and send /start to restore subscriptions.
 - The remaining sections describe the retired deployment. Treat their host addresses and commands as historical context.
 
+## Webhook credential exposure (2026-12-03)
+
+- GitGuardian reported a bearer token in the GitHub repository. The exposed `API_TOKEN` was found in a historical revision of this file. GitHub's `main` history was rewritten and verified at `23ec473` with the value removed. Older clones and cached commit pages may still retain it.
+- The private replacement archive already contains a different webhook token. Use that token for the replacement server and configure the same value on the ESP. Keep the runtime configuration and archive private.
+- No active replacement was available to verify that the exposed token is rejected. When bringing up the replacement, send a valid iSpindel payload over HTTPS and verify that the old token returns HTTP 401 and the current token returns HTTP 200. The Telegram bot uses a separate credential.
+
 ## Historical deployment on Brewery (from 2026-07-29)
 
 **The project runs exclusively on Brewery, `194.247.182.8`.** gravitymon on latva was **deprecated 2026-07-29** — containers stopped and set `restart=no`.

@@ -99,6 +99,10 @@ Configure your GravityMon/iSpindel device with:
 
 See [ESP_CONFIGURATION.md](ESP_CONFIGURATION.md) for detailed setup instructions.
 
+### Rotating the webhook token
+
+Generate a fresh value with `openssl rand -hex 32` and store it as `API_TOKEN` in the server's private `.env`. Apply it with `docker compose up -d --no-deps --force-recreate api`, then update the bearer header on each ESP device. Using a valid iSpindel payload over HTTPS, verify that the old token returns HTTP 401 and the new token returns HTTP 200. An accepted test request stores a reading.
+
 ## Bot Commands
 
 | Command | Description |
